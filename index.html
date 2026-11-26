@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Пятёрочка Доставка · демо поддержки</title>
+  <style>
+    :root { --red:#cb2535; --red-dark:#a51b29; --green:#087d48; --green-soft:#e9f5ed; --ink:#202824; --muted:#637068; --line:#e1e7e2; --page:#f4f6f3; --surface:#fff; --amber:#875d0d; --amber-soft:#fff4dc; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--page); font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    button:disabled { cursor:default; opacity:.58; }
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #76b4f0; outline-offset:3px; }
+    h1,h2,h3,p { margin:0; }
+    h1 { font-size:30px; line-height:1.2; letter-spacing:-.8px; font-weight:700; }
+    h2 { font-size:19px; line-height:1.3; letter-spacing:-.25px; }
+    h3 { font-size:15px; }
+    [hidden] { display:none!important; }
+    .topbar { background:var(--surface); border-bottom:1px solid var(--line); }
+    .top-inner { max-width:1160px; min-height:78px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:14px 28px; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand-mark { background:var(--red); color:white; width:37px; height:37px; border-radius:12px 12px 12px 3px; display:grid; place-items:center; font-size:28px; font-style:italic; font-weight:800; }
+    .brand-name { font-size:19px; font-weight:750; line-height:1.1; }
+    .brand-name small { display:block; font-size:12px; font-weight:500; color:var(--green); margin-top:4px; }
+    .top-actions { display:flex; align-items:center; gap:12px; }
+    .demo-label { color:var(--amber); background:var(--amber-soft); border-radius:6px; padding:3px 8px; font-size:12px; font-weight:650; }
+    .button { min-height:43px; display:inline-flex; justify-content:center; align-items:center; gap:8px; padding:10px 16px; border:1px solid var(--line); border-radius:12px; background:white; color:var(--ink); font-weight:600; line-height:1.25; }
+    .button:hover { background:#f6f8f5; }
+    .button.primary { color:white; background:var(--red); border-color:var(--red); }
+    .button.primary:hover { background:var(--red-dark); }
+    .button.quiet { border-color:transparent; background:transparent; color:var(--muted); }
+    .button.compact { padding:8px 12px; min-height:38px; font-size:13px; }
+    .button.full { width:100%; }
+    .button.green { color:var(--green); background:var(--green-soft); border-color:transparent; }
+    main { max-width:1160px; margin:auto; padding:28px; }
+    .intro { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:22px; }
+    .intro p { color:var(--muted); font-size:14px; margin-top:7px; }
+    .fixture-switch { display:flex; flex-wrap:wrap; gap:4px; background:#e7ece6; border-radius:12px; padding:4px; flex-shrink:0; }
+    .fixture-switch button { background:transparent; border:0; border-radius:9px; padding:10px 14px; color:var(--muted); font-size:13px; font-weight:600; min-height:40px; }
+    .fixture-switch button[aria-selected="true"] { background:white; color:var(--ink); box-shadow:0 2px 6px #263e2510; }
+    .app-grid { display:grid; grid-template-columns:365px minmax(0,1fr); gap:20px; align-items:start; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+    .order-top { padding:21px 22px 18px; }
+    .eyebrow { color:var(--muted); font-size:12px; font-weight:550; }
+    .order-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:5px; }
+    .delivered { color:var(--green); background:var(--green-soft); padding:4px 9px; border-radius:6px; font-size:12px; font-weight:600; white-space:nowrap; }
+    .order-date { color:var(--muted); font-size:13px; margin-top:7px; }
+    .order-items { border-block:1px solid var(--line); padding:2px 22px; }
+    .product { display:grid; grid-template-columns:42px minmax(0,1fr) auto; gap:11px; align-items:center; padding:17px 0; }
+    .product+.product { border-top:1px solid var(--line); }
+    .product-icon { height:48px; background:#f2f5ef; border-radius:10px; display:grid; place-items:center; font-size:25px; }
+    .product-name { font-size:14px; font-weight:600; }
+    .product-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+    .product-price { font-variant-numeric:tabular-nums; font-weight:600; font-size:14px; align-self:start; margin-top:4px; white-space:nowrap; }
+    .order-total { display:flex; align-items:center; justify-content:space-between; padding:16px 22px; font-size:14px; }
+    .order-total strong { font-size:19px; font-variant-numeric:tabular-nums; }
+    .order-note { color:var(--muted); background:#f9faf8; padding:14px 22px; font-size:12px; border-top:1px solid var(--line); }
+    .order-help { padding:17px 22px 20px; }
+    .chat-head { padding:18px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); }
+    .assistant-heading { display:flex; align-items:center; gap:10px; }
+    .assistant-avatar { width:36px; height:36px; background:var(--green-soft); color:var(--green); display:grid; place-items:center; border-radius:12px; font-weight:700; font-size:17px; }
+    .assistant-heading h2 { font-size:16px; }
+    .assistant-heading p { color:var(--muted); font-size:12px; margin-top:1px; }
+    .stage-track { display:flex; gap:5px; padding:15px 22px 0; }
+    .stage-track span { height:3px; background:#e9eeea; flex:1; border-radius:3px; }
+    .stage-track span.active { background:var(--green); }
+    .stage-caption { color:var(--muted); font-size:11px; padding:5px 22px 0; }
+    .chat-body { padding:19px 22px 22px; min-height:385px; }
+    .welcome { padding:24px 12px 32px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .welcome-symbol { display:grid; place-items:center; width:64px; height:64px; border-radius:22px; background:var(--green-soft); color:var(--green); font-size:30px; }
+    .welcome p { color:var(--muted); font-size:14px; max-width:330px; }
+    .welcome .button { margin-top:5px; }
+    .bubble { padding:11px 14px; background:#f0f4ef; border-radius:14px 14px 14px 4px; max-width:93%; font-size:14px; margin-bottom:12px; width:fit-content; }
+    .bubble.user { margin-left:auto; background:var(--green-soft); color:#285f3b; border-radius:14px 14px 4px 14px; }
+    .body-copy { font-size:13px; color:var(--muted); }
+    .quick-actions { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 20px; }
+    .composer { margin-top:17px; display:flex; align-items:flex-end; gap:8px; }
+    .composer label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .composer textarea { width:100%; min-height:48px; height:48px; max-height:130px; resize:vertical; padding:12px; background:white; border:1px solid #d4ddd4; border-radius:12px; color:var(--ink); font-size:14px; }
+    .composer .button { min-height:48px; flex-shrink:0; }
+    .composer-hint { margin-top:7px; font-size:11px; color:var(--muted); }
+    .selection { border:1px solid var(--line); border-radius:14px; padding:15px; margin-top:15px; }
+    .selection-heading { display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:13px; }
+    .selection h3 { font-size:15px; }
+    .selection .body-copy { font-size:12px; margin-top:3px; }
+    .quantity-control { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:15px; }
+    .quantity-control label { font-size:13px; }
+    .quantity-control select { padding:8px 30px 8px 11px; border:1px solid #cdd8ce; border-radius:9px; background:white; min-height:42px; color:var(--ink); }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+    .status-pill { background:var(--green-soft); color:var(--green); border-radius:6px; padding:3px 8px; font-size:11px; font-weight:600; }
+    .status-pill.waiting { color:var(--amber); background:var(--amber-soft); }
+    .check-list { padding:9px 0 1px; }
+    .check-list p { display:flex; gap:9px; color:var(--muted); font-size:13px; margin:9px 0; }
+    .check-list p span { color:var(--green); font-weight:700; }
+    .processing { padding:25px 0; }
+    .spinner { width:25px; height:25px; border:3px solid #e3ebe3; border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; margin-bottom:13px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion:reduce) { .spinner { animation:none; border-style:dotted; } }
+    .summary { border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:15px; }
+    .summary-main { padding:17px; }
+    .summary-main h3 { font-size:15px; }
+    .summary-line { display:flex; gap:12px; justify-content:space-between; margin-top:8px; color:var(--muted); font-size:13px; }
+    .summary-line strong { color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .summary-amount { padding:13px 17px; background:#f6f8f4; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+    .summary-amount strong { font-size:23px; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+    .alert { border-radius:12px; background:var(--amber-soft); padding:13px 15px; margin-top:12px; font-size:13px; color:#775813; }
+    .alert strong { display:block; margin-bottom:3px; }
+    .success-header { display:flex; align-items:center; gap:11px; margin-bottom:6px; }
+    .success-symbol { display:grid; place-items:center; width:39px; height:39px; border-radius:50%; background:var(--green-soft); color:var(--green); font-size:22px; }
+    .success-header h3 { font-size:20px; }
+    .bank-status { margin-top:16px; border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .bank-status-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:5px; }
+    .bank-status p { color:var(--muted); font-size:12px; }
+    .operation-reference { font-size:11px; color:var(--muted); margin-top:10px; }
+    .operator-record { background:#f6f8f4; padding:13px 15px; border-radius:12px; margin-top:13px; }
+    .operator-record dl { margin:8px 0 0; }
+    .operator-record dl>div { display:grid; grid-template-columns:95px minmax(0,1fr); gap:12px; margin-top:7px; font-size:12px; }
+    .operator-record dt { color:var(--muted); }
+    .operator-record dd { margin:0; overflow-wrap:anywhere; }
+    .context-item+.context-item { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+    .context-item h3 { margin-bottom:4px; }
+    .context-item p { color:var(--muted); font-size:12px; }
+    .error { margin-top:8px; color:var(--red-dark); font-size:12px; }
+    .bottom-note { color:var(--muted); margin:15px 3px 0; font-size:11px; }
+    dialog { max-width:690px; width:calc(100% - 32px); border:1px solid var(--line); border-radius:22px; padding:0; color:var(--ink); box-shadow:0 16px 80px #19302025; }
+    dialog::backdrop { background:#14271c65; }
+    .dialog-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:20px 24px; border-bottom:1px solid var(--line); }
+    .dialog-body { padding:22px 24px 26px; }
+    .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:18px 0; }
+    .flow-step { padding:13px 11px; background:#f3f6f1; border-radius:12px; position:relative; }
+    .flow-step strong { display:block; font-size:13px; margin-bottom:6px; }
+    .flow-step p { font-size:11px; color:var(--muted); }
+    .dialog-detail { font-size:13px; margin-top:13px; color:var(--muted); }
+    .dialog-detail strong { color:var(--ink); }
+    .learning-label { color:var(--amber); font-size:12px; }
+    .choice { display:flex; align-items:flex-start; gap:11px; padding:12px 0; cursor:pointer; font-size:13px; }
+    .choice+.choice { border-top:1px solid var(--line); }
+    .choice input { margin-top:4px; accent-color:var(--green); width:18px; height:18px; flex-shrink:0; }
+    .questions { margin-top:20px; border-top:1px solid var(--line); padding-top:14px; }
+    .questions summary { cursor:pointer; color:var(--green); font-size:13px; font-weight:650; min-height:30px; }
+    #question-replies { margin-top:14px; }
+    .guide-list { margin:15px 0; padding-left:22px; font-size:14px; }
+    .guide-list li { padding:7px 0; }
+    @media (max-width:850px) { .app-grid { grid-template-columns:300px minmax(0,1fr); gap:14px; } main { padding:22px 18px; } .intro { align-items:start; flex-direction:column; gap:16px; } h1 { font-size:27px; } .chat-head,.chat-body { padding-inline:17px; } .chat-head .button { padding-inline:10px; } }
+    @media (max-width:660px) { .top-inner { padding:12px 16px; min-height:70px; gap:10px; flex-wrap:wrap; } .brand-name { font-size:16px; } .brand-mark { width:32px; height:32px; font-size:25px; } .top-actions { gap:4px; flex-wrap:wrap; } .top-actions .button { font-size:12px; padding:8px; } .app-grid { grid-template-columns:1fr; min-width:0; } main { padding:22px 14px; } .order-top { padding:16px 18px; } .order-items { padding-inline:18px; } .order-total { padding:13px 18px; } .order-help { padding:12px 18px 16px; } .order-note { padding:10px 18px; } .product { padding-block:13px; } .chat-body { min-height:0; } .intro { margin-bottom:17px; } .fixture-switch { width:100%; min-width:0; } .fixture-switch button { flex:1; } .flow { grid-template-columns:1fr 1fr; } .composer { flex-wrap:wrap; } .composer textarea { flex-basis:100%; } .composer .button { width:100%; min-height:44px; } .chat-head { padding:16px; flex-wrap:wrap; } .assistant-heading h2 { font-size:15px; } .chat-head>.button { font-size:12px; } .order-panel.chat-open .order-items,.order-panel.chat-open .order-note,.order-panel.chat-open .order-help { display:none; } .order-panel.chat-open .order-top { padding-bottom:10px; } .order-panel.chat-open .order-total { padding-top:0; } .button { min-height:44px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand" aria-label="Пятёрочка Доставка">
+        <span class="brand-mark" aria-hidden="true">5</span>
+        <span class="brand-name">Пятёрочка<small>Доставка</small></span>
+      </div>
+      <div class="top-actions">
+        <span class="demo-label">Демо</span>
+        <button class="button quiet compact" type="button" id="guide-open">Как показать</button>
+        <button class="button quiet compact" type="button" id="how-open">Как работает</button>
+        <button class="button quiet compact" type="button" id="reset" aria-label="Начать сценарий заново">Заново</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div><h1>Поддержка заказа</h1><p>Поможем с недостающим товаром и возвратом.</p></div>
+      <div class="fixture-switch" role="tablist" aria-label="Учебный сценарий">
+        <button type="button" role="tab" aria-selected="true" id="simple-tab" aria-controls="workspace">Молоко · простой</button>
+        <button type="button" role="tab" aria-selected="false" id="complex-tab" aria-controls="workspace">Спорный заказ</button>
+        <button type="button" role="tab" aria-selected="false" id="promo-tab" aria-controls="workspace">Промокод</button>
+      </div>
+    </div>
+
+    <div class="app-grid" id="workspace" role="tabpanel" aria-labelledby="simple-tab">
+      <section class="panel order-panel" aria-label="Ваш заказ" id="order-panel">
+        <div class="order-top">
+          <div class="eyebrow">Ваш заказ · Демо</div>
+          <div class="order-title"><h2 id="order-number">№ 104382</h2><span class="delivered">Доставлен</span></div>
+          <p class="order-date">Сегодня, 12:30 · 2 позиции в пакете</p>
+        </div>
+        <div class="order-items" id="order-items"></div>
+        <div class="order-total"><span>Оплачено за товары</span><strong id="order-total">178 ₽</strong></div>
+        <p class="order-note" id="order-note">Учебный заказ. Для сценария одна из двух пачек молока не доставлена.</p>
+        <div class="order-help"><button type="button" class="button primary full" id="open-chat">Проблема с заказом</button></div>
+      </section>
+
+      <section class="panel chat-panel" aria-label="Чат поддержки">
+        <div class="chat-head">
+          <div class="assistant-heading"><span class="assistant-avatar" aria-hidden="true">П</span><div><h2>Помощник по заказу</h2><p id="chat-status">Обращение по вашему заказу</p></div></div>
+          <button type="button" class="button compact" id="operator">Оператор</button>
+        </div>
+        <div id="stage-area" hidden><div class="stage-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p class="stage-caption" id="stage-caption"></p></div>
+        <div class="chat-body" id="chat-body" aria-live="polite" aria-atomic="false"></div>
+      </section>
+    </div>
+    <p class="bottom-note" id="run-note">Учебный прототип · GigaChat, оператор и банковские операции имитируются. Данные не отправляются.</p>
+  </main>
+
+  <dialog id="how-dialog" aria-labelledby="how-title">
+    <div class="dialog-head"><h2 id="how-title">Как работает решение</h2><button class="button quiet compact" type="button" id="how-close">Закрыть</button></div>
+    <div class="dialog-body">
+      <p class="learning-label">Предлагаемая схема MVP</p>
+      <div class="flow" aria-label="GigaChat, правила и данные, сервис возвратов, статус">
+        <div class="flow-step"><strong>GigaChat</strong><p>Разбирает текст в причину, товар и количество. Пользователь проверяет результат.</p></div>
+        <div class="flow-step"><strong>Правила и данные</strong><p>Проверяют оплату, количество, прошлые возвраты, допустимую сумму и одобрение.</p></div>
+        <div class="flow-step"><strong>Сервис возвратов</strong><p>Исполняет одобренную операцию с защитой от повторного возврата.</p></div>
+        <div class="flow-step"><strong>Статус</strong><p>Отдельно показывает оформление операции и состояние банковского зачисления.</p></div>
+      </div>
+      <p class="dialog-detail"><strong>Право на деньги и сумму определяют утверждённые правила.</strong> В пилоте каждую финансовую операцию одобряет оператор. Споры передаются вместе с контекстом.</p>
+      <p class="dialog-detail">Этот локальный стенд разбирает фразы по заданным примерам. Подключение GigaChat и финансовые операции в демо отсутствуют.</p>
+    </div>
+  </dialog>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head"><h2 id="guide-title">Как показать прототип за минуту</h2><button class="button quiet compact" id="guide-close" type="button">Закрыть</button></div>
+    <div class="dialog-body">
+      <p class="learning-label">Памятка для демонстрации</p>
+      <ol class="guide-list">
+        <li><strong>Скажите:</strong> «Это учебная первая версия. Заказы подготовлены, GigaChat и денежные операции имитируются».</li>
+        <li><strong>Молоко:</strong> «Открыть чат» → «Неполный заказ» → выбрать 1 пачку → «Проверить заказ» → 89 ₽ → подтвердить. Затем отдельно показать одобрение оператора. Возврат оформлен, банк ещё обрабатывает.</li>
+        <li><strong>Спорный заказ:</strong> «Открыть чат» → «Вставить пример сообщения» → «Отправить». По йогурту уже есть 60 ₽ в обработке; по соку 119 ₽ — переход к оператору. В контексте видны оба вопроса.</li>
+        <li><strong>Промокод:</strong> проверить 1 упаковку. После скидки оплачено 259,60 ₽, а не 469,99 ₽. Эту сумму и показываем.</li>
+      </ol>
+      <p class="dialog-detail"><strong>Если спросят о работе ИИ:</strong> «Сейчас здесь проверяем интерфейс и логику сценария. В целевой интеграции GigaChat разберёт сообщение, сервер сверит заказ и сумму, а сервис возвратов исполнит одобренную операцию».</p>
+      <p class="dialog-detail">Для суммы, статуса и перехода к оператору есть подготовленные ответы. Произвольный разговор не поддерживается: непонятный запрос вызывает уточнение. Переключение вкладок сохраняет оформленные операции. «Заново» начинает новый учебный прогон выбранного заказа. Интернет не нужен.</p>
+      <div class="actions"><button class="button primary" id="guide-start" type="button">Начать показ с молока</button></div>
+    </div>
+  </dialog>
+
+  <script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const el = {body:$('chat-body'),order:$('order-panel'),items:$('order-items'),total:$('order-total'),number:$('order-number'),note:$('order-note'),status:$('chat-status'),stages:$('stage-area'),caption:$('stage-caption'),workspace:$('workspace')};
+  const fixtures = {
+    simple:{number:'104382',total:178,note:'Учебный заказ. Для сценария одна из двух пачек молока не доставлена.',example:'Не привезли одну из двух пачек молока.',items:[{name:'Молоко 1 л',meta:'2 пачки × 89 ₽',price:178,icon:'🥛'}]},
+    complex:{number:'104517',total:179,note:'Учебный заказ. Возврат за йогурт уже обрабатывается. Замена сока оспаривается.',example:'Не привезли йогурт. Вместо яблочного сока привезли мультифрукт, замену не согласовывал.',items:[{name:'Йогурт 150 г',meta:'1 шт. · возврат 60 ₽ в обработке',price:60,icon:'🥣'},{name:'Сок яблочный 1 л',meta:'Замена на мультифрукт',price:119,icon:'🧃'}]},
+    promo:{number:'104630',total:259.60,note:'Учебный заказ. Недоставлена 1 упаковка. До скидки — 469,99 ₽, оплачено — 259,60 ₽.',example:'Не привезли пельмени.',items:[{name:'Пельмени 800 г',meta:'1 упаковка · с промокодом 259,60 ₽',price:259.60,icon:'🥟'}]}
+  };
+  const records = Object.fromEntries(Object.keys(fixtures).map(mode=>[mode,{operation:null,request:''}]));
+  const money = n => `${n.toLocaleString('ru-RU',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})} ₽`;
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+  let state, generation=0;
+  const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+  const operation = () => records[state.mode].operation;
+  const hasQty = () => Number.isInteger(state.quantity) && state.quantity>=1 && state.quantity<=2;
+  const amount = () => state.mode==='promo'?259.60:hasQty()?state.quantity*89:null;
+  const button = (action,label,primary=false) => `<button type="button" class="button ${primary?'primary':''}" data-action="${action}">${label}</button>`;
+
+  function stage(n,label){
+    el.stages.hidden=n===0;el.caption.textContent=label;
+    el.stages.querySelectorAll('span').forEach((b,i)=>b.classList.toggle('active',i<n));
+  }
+  function mount(html,screen,n,label,questions=true){
+    state.screen=screen;stage(n,label);el.body.innerHTML=html;
+    if(questions)appendQuestions();
+  }
+  function reset(mode=state?.mode||'simple',clear=false){
+    generation++;
+    if(clear)records[mode]={operation:null,request:''};
+    state={mode,screen:'order',quantity:null,request:records[mode].request,targets:{yogurt:false,juice:false},proposal:null};
+    renderOrder();showOrder();
+    if(clear)$('run-note').textContent='Новый учебный прогон: операции этого сценария сброшены.';
+  }
+  function renderOrder(){
+    const f=fixtures[state.mode];el.number.textContent=`№ ${f.number}`;el.total.textContent=money(f.total);el.note.textContent=f.note;
+    document.querySelector('.order-date').textContent=state.mode==='simple'?'Сегодня, 12:30 · 2 пачки молока':state.mode==='promo'?'Сегодня, 13:10 · 1 упаковка':'Сегодня, 12:45 · 2 товара';
+    el.items.innerHTML=f.items.map(i=>`<div class="product"><span class="product-icon" aria-hidden="true">${i.icon}</span><div><div class="product-name">${i.name}</div><div class="product-meta">${i.meta}</div></div><span class="product-price">${money(i.price)}</span></div>`).join('');
+    for(const mode of Object.keys(fixtures)){$(`${mode}-tab`).setAttribute('aria-selected',String(mode===state.mode));$(`${mode}-tab`).tabIndex=mode===state.mode?0:-1;}
+    el.workspace.setAttribute('aria-labelledby',`${state.mode}-tab`);$('run-note').textContent='Учебный прототип · GigaChat, оператор и банковские операции имитируются. Данные не отправляются.';
+  }
+  function showOrder(){
+    generation++;el.order.classList.remove('chat-open');el.status.textContent=`Заказ № ${fixtures[state.mode].number} · Демо`;
+    const op=operation();
+    mount(`<div class="welcome"><span class="welcome-symbol" aria-hidden="true">${op?'↗':'✓'}</span><h2>${op?'По заказу уже есть возврат':'Что-то не так с заказом?'}</h2><p>${op?`${money(op.amount)} · операция ${op.id}. Повторная выплата не создаётся.`:'Выберите проблему или расскажите своими словами. Данные заказа уже под рукой.'}</p>${button('start',op?'Посмотреть статус':'Открыть чат',true)}</div>`,'order',0,'',false);
+  }
+  function showChat(){
+    generation++;
+    if(operation()){showDone();return;}
+    el.order.classList.add('chat-open');el.status.textContent=`Заказ № ${fixtures[state.mode].number} · Демо`;
+    mount(`<p class="bubble">Здравствуйте! Что случилось с заказом?</p><div class="quick-actions">${button('incomplete','Неполный заказ')}${button('example','Вставить пример сообщения')}</div><p class="body-copy">Или напишите, чего не хватает.</p><form class="composer" id="request-form"><label for="request-text">Опишите проблему с заказом</label><textarea id="request-text" rows="1" maxlength="500" placeholder="${esc(fixtures[state.mode].example)}"></textarea><button type="submit" class="button primary">Отправить</button></form><p class="composer-hint">Enter — отправить · Shift + Enter — новая строка</p><p class="error" id="request-error" role="alert" hidden></p><div id="question-replies" aria-live="polite"></div>`,'chat',1,'Запрос',false);
+  }
+  function selectProblem(preserve=true,notice=''){
+    generation++;
+    if(operation()){showDone();return;}
+    el.order.classList.add('chat-open');
+    if(!preserve||!state.request){state.request='Неполный заказ';records[state.mode].request=state.request;}
+    const intro=`<p class="bubble user">${esc(state.request)}</p>${notice?`<div class="alert">${esc(notice)}</div>`:''}`;
+    let html;
+    if(state.mode==='complex'){
+      html=`<p class="bubble">Выберите, какой вопрос проверить. Я не буду считать оба товара проблемными без вашего подтверждения.</p><div class="selection"><label class="choice"><input type="checkbox" id="issue-yogurt" ${state.targets.yogurt?'checked':''}><span><strong>Йогурт · 60 ₽</strong><br>Не получил товар или хочу узнать статус возврата</span></label><label class="choice"><input type="checkbox" id="issue-juice" ${state.targets.juice?'checked':''}><span><strong>Сок · 119 ₽</strong><br>Не согласен с заменой на мультифрукт</span></label></div><p class="error" id="selection-error" role="alert" hidden></p><div class="actions">${button('check','Проверить заказ',true)}${button('chat','Исправить сообщение')}</div>`;
+    }else if(state.mode==='promo'){
+      html=`<p class="bubble">Вы подтверждаете, что пельмени не доставлены? Проверим оплату с учётом промокода.</p><div class="selection"><h3>Пельмени 800 г · 1 упаковка</h3><p class="body-copy">В этом учебном заказе это единственный товар.</p><div class="actions">${button('check','Да, не доставлены — проверить',true)}${button('chat','Исправить сообщение')}</div></div>`;
+    }else{
+      html=`<p class="bubble">Укажите, сколько пачек молока не привезли.</p><div class="selection"><div class="selection-heading"><div><h3>Молоко 1 л</h3><p class="body-copy">Оплачено 2 пачки × 89 ₽</p></div><span class="product-icon" aria-hidden="true">🥛</span></div><div class="quantity-control"><label for="missing-quantity">Не хватает</label><select id="missing-quantity"><option value="" ${!hasQty()?'selected':''}>Выберите количество</option><option value="1" ${state.quantity===1?'selected':''}>1 пачки</option><option value="2" ${state.quantity===2?'selected':''}>2 пачек</option></select></div><p class="error" id="selection-error" role="alert" hidden></p>${button('check','Проверить заказ',true)}</div>`;
+    }
+    mount(intro+html,'selection',1,'Уточнение товара и количества');
+  }
+  function parse(text){
+    const t=norm(text),clauses=t.split(/[,;.!?]|\s+(?:но|однако|зато|а)\s+/).map(s=>s.trim()).filter(Boolean);
+    const missing=/не\s*(?:привез|достав|довез|получ|полож)|недовез|недостав|не\s*хват|недоста|отсутств|(?:^|\s)нет(?:\s|$)/;
+    const milkClauses=clauses.filter(s=>/молок/.test(s));
+    const milkMissing=milkClauses.filter(s=>missing.test(s));
+    const positiveMilk=milkClauses.some(s=>/молок\S*\s+(?:мне\s+)?(?:все\s+)?привез|(?:^|\s)привезли\s+(?:все\s+)?молок/.test(s)&&!missing.test(s));
+    const count=s=>{const withoutUnits=s.replace(/\d+(?:[.,]\d+)?\s*(?:литр\S*|миллилитр\S*|килограмм\S*|грамм\S*|мл|кг|л|г)(?=\s|[,.!?]|$)/g,' ');const m=withoutUnits.match(/(?:^|\s)(\d+|одну|одна|одной|одного|две|двух|обе|оба|один|ноль|три)(?=\s|$)/);return !m?null:/^(од)/.test(m[1])?1:/^(дв|об)/.test(m[1])?2:m[1]==='ноль'?0:m[1]==='три'?3:Number(m[1]);};
+    if(state.mode==='simple'){
+      if(positiveMilk&&milkMissing.length)return {recognized:false,conflict:true};
+      if(milkMissing.length===1){
+        const s=milkMissing[0],m=s.match(/не\s*(?:привез\S*|достав\S*|довез\S*|получ\S*|полож\S*)|не\s*хватает|(?:^|\s)нет\s*/);
+        const after=m?s.slice(m.index+m[0].length):s;
+        let q=count(after);if(q===null)q=count(s);
+        const positiveReceived=clauses.filter(c=>!missing.test(c)).find(c=>/(?:получил[аи]?|привезли|доставили)/.test(c)&&count(c)!==null);
+        if(positiveReceived&&q!==null&&q+count(positiveReceived)!==2)return {recognized:false,conflict:true};
+        // Ambiguous received/missing wording always requires manual clarification.
+        if(/получ|доставлено|привезли/.test(after)&&/из\s/.test(s))q=null;
+        return {recognized:true,quantity:q};
+      }
+      const partial=milkClauses.find(s=>/из\s+(?:2|двух)\s/.test(s)&&/(?:привезли|получил[аи]?|доставили)\s+(?:только\s+)?(?:1|одну|одна)\s/.test(s));
+      return partial?{recognized:true,quantity:1}:{recognized:false};
+    }
+    if(state.mode==='promo'){
+      const own=clauses.filter(s=>/пельмен/.test(s));
+      const relevant=own.some(s=>missing.test(s));
+      const positive=own.some(s=>/(?:пельмен\S*\s+привез|привезли\s+пельмен)/.test(s)&&!missing.test(s));
+      const q=count(own.filter(s=>missing.test(s)).join(' '));
+      return relevant&&!positive?{recognized:true,quantity:1,invalid:q!==null&&q!==1,claimed:q}:{recognized:false};
+    }
+    const yogurt=clauses.some(s=>/йогурт/.test(s)&&missing.test(s));
+    const juice=clauses.some(s=>(/сок|замен/.test(s))&&/не\s*соглас|не\s*разреш|не\s*подтверж|без\s*соглас|оспар|не\s*тот|вместо|неправильн/.test(s));
+    return {recognized:yogurt||juice,targets:{yogurt,juice}};
+  }
+  function rememberRequest(text){state.request=text;records[state.mode].request=text;}
+  function error(message){const box=$('request-error')||$('selection-error');if(box){box.textContent=message;box.hidden=false;}else reply('',message);}
+  function reply(question,answer){
+    let box=$('question-replies');if(!box){box=document.createElement('div');box.id='question-replies';box.setAttribute('aria-live','polite');el.body.append(box);}
+    box.innerHTML=`${question?`<p class="bubble user">${esc(question)}</p>`:''}<p class="bubble">${esc(answer)}</p>`;
+  }
+  function amountExplanation(){
+    if(state.mode==='promo')return '469,99 ₽ — цена до скидки. Скидка по промокоду — 210,39 ₽. После промокода за товар списали 259,60 ₽. В этом учебном заказе расчёт возврата — по оплаченной сумме 259,60 ₽.';
+    if(state.mode==='complex')return 'В заказе йогурт стоит 60 ₽, сок — 119 ₽. За йогурт уже есть операция на 60 ₽, её нельзя создавать второй раз. Выплата по спорной замене сока пока не одобрена: решение должен проверить оператор.';
+    if(!hasQty())return 'В заказе оплачены две пачки по 89 ₽, всего 178 ₽. Сначала нужно уточнить, сколько пачек не доставлено. За одну недостающую пачку расчёт — 89 ₽, за две — 178 ₽.';
+    return `Вы оплатили 178 ₽ за две пачки. ${state.quantity===1?'Одну получили, одной не хватает: 1 × 89 ₽ = 89 ₽.':'Обе пачки не получены: 2 × 89 ₽ = 178 ₽.'} Перед подтверждением можно исправить количество.`;
+  }
+  function statusExplanation(){
+    const op=operation();
+    if(op)return op.bank==='credited'?`В демо операция ${op.id} на ${money(op.amount)} имеет статус «Зачислено». Это учебный статус, реальные деньги не переводились.`:`Возврат ${money(op.amount)} оформлен, но банковское зачисление ещё в обработке. Это не означает, что деньги уже поступили на карту. Номер операции ${op.id}. Точный срок здесь не задан; при вопросах можно перейти к оператору.`;
+    if(state.mode==='complex')return 'В этом учебном заказе возврат 60 ₽ за йогурт уже оформлен и обрабатывается. Зачисление ещё не подтверждено. По соку новая выплата не одобрена — вопрос о замене проверяет оператор.';
+    return state.screen==='review'?'Вы подтвердили расчёт. Возврат ещё не оформлен: в первой версии решение должен одобрить оператор. Кнопка ниже позволяет показать это одобрение только в демо.':'Возврат ещё не оформлен. Сейчас можно проверить товар, количество и расчёт. После вашего подтверждения решение отдельно проверит оператор.';
+  }
+  function handleQuestion(raw){
+    const t=norm(raw);
+    if(/не\s+(?:перевод|передава|зов|приглаш|подключ|нужен|нужна|хочу)[^.!?]{0,45}оператор|без\s+оператор/.test(t)){rememberRequest(raw);reply(raw,'Продолжим в чате. Оператор не подключается. Выберите «Неполный заказ» и укажите товар и количество, чтобы проверить расчёт.');return true;}
+    if(/оператор|жив[оа]й\s+человек|позов.*человек|свяж.*человек/.test(t)){if(!state.request)rememberRequest(raw);showOperator();return true;}
+    if(/почему.*(?:не\s*привез|не\s*достав)/.test(t)){reply(raw,'Причина недоставки в этом демо неизвестна. Могу проверить товар, количество и сумму по подготовленному заказу. Выберите «Неполный заказ» или уточните, чего не хватает.');return true;}
+    if(/расчет|как.*сумм|какая.*сумм|сколько.*(?:верн|возврат|денег)|(?:почему|откуда).*(?:сумм|цен|скид|промокод|89|178|259|469|денег|верн|возврат)/.test(t)){reply(raw,amountExplanation());return true;}
+    if(/статус|когда.*(?:деньг|верн|возврат|зачисл)|где.*деньг|деньг.*(?:приш|зачисл)|срок|уже.*(?:вернул|пришли)/.test(t)){reply(raw,statusExplanation());return true;}
+    if(/(?:можно|как|что если|возможно|а если).*(?:отмен|передум)/.test(t)){reply(raw,operation()?'Возврат уже оформлен. Вопрос об изменении решения нужно передать оператору; автоматически отменять банковскую операцию этот прототип не умеет.':'До оформления можно исправить расчёт или отказаться от него. Сейчас новая операция из этого вопроса не создаётся.');return true;}
+    const cancellationText=t.replace(/(?:^|\s)не\s+(?:отмен\S*|передум\S*|нашел|нашла|нашли)(?=\s|[,.!?]|$)/g,' ').replace(/не\s+(?:нужно|надо)\s+отмен\S*/g,' ');
+    if(/отмен|передумал|нашел|нашла|нашли|все\s+(?:на\s+месте|привезли|получил|хорошо)|(?:возврат|возвращать).*(?:не\s*нуж|не\s*надо)|не\s*(?:нужно|надо).*возвра|ничего.*возвращ/.test(cancellationText)){
+      if(operation()){reply(raw,'Новая операция не создаётся. По заказу уже оформлен возврат. Вопрос об изменении принятого решения нужно передать оператору вместе с номером операции.');return true;}
+      rememberRequest(raw);generation++;state.quantity=null;state.proposal=null;state.targets={yogurt:false,juice:false};
+      mount(`<p class="bubble user">${esc(raw)}</p><p class="bubble">Понял: новое оформление возврата не требуется. Новую операцию не создаю.</p><div class="actions">${button('chat','Уточнить вопрос')}${button('back-order','К заказу')}</div>`,'resolved',1,'Новая операция не создаётся');return true;
+    }
+    return false;
+  }
+  async function submitRequest(){
+    if(state.screen!=='chat')return;
+    const input=$('request-text');if(!input)return;
+    const raw=input.value.trim();
+    if(!raw){error('Напишите проблему или выберите «Неполный заказ».');input.focus();return;}
+    if(handleQuestion(raw))return;
+    rememberRequest(raw);const result=parse(raw);
+    if(!result.recognized){
+      error(result.conflict?'В сообщении противоречивые сведения. Уточните, какой товар получен, а какой не привезли.':'Не удалось однозначно понять проблему по этому заказу. Уточните товар и количество, выберите «Неполный заказ» или перейдите к оператору.');return;
+    }
+    if(result.invalid){selectProblem(true,`Вы указали количество ${result.claimed}, но в этом заказе оплачена только 1 упаковка. Уточните, относится ли обращение к этому заказу, и подтвердите недоставку одной упаковки либо перейдите к оператору.`);return;}
+    if(state.mode==='complex')state.targets=result.targets;
+    else state.quantity=result.quantity;
+    if(state.mode==='simple'&&!hasQty())selectProblem(true,'Количество нужно уточнить. В заказе оплачено только 2 пачки молока.');
+    else await checkOrder();
+  }
+  async function checkOrder(){
+    if(operation()){showDone();return;}
+    if(!['selection','chat'].includes(state.screen))return;
+    if(state.mode==='simple'){
+      const input=$('missing-quantity');if(input)state.quantity=input.value===''?null:Number(input.value);
+      if(!hasQty()){error('Выберите 1 или 2 недостающие пачки. Расчёт больше оплаченного количества недопустим.');return;}
+    }
+    if(state.mode==='complex'){
+      if($('issue-yogurt'))state.targets={yogurt:$('issue-yogurt').checked,juice:$('issue-juice').checked};
+      if(!state.targets.yogurt&&!state.targets.juice){error('Выберите хотя бы один вопрос или исправьте сообщение.');return;}
+    }
+    const token=++generation;
+    mount(`${state.request?`<p class="bubble user">${esc(state.request)}</p>`:''}<div class="processing" role="status"><div class="spinner" aria-hidden="true"></div><h2>Проверяем учебный заказ</h2><div class="check-list"><p><span>✓</span> Оплаченные товары и количество</p><p><span>✓</span> Предыдущие возвраты</p><p><span>✓</span> Правила и допустимая сумма</p></div></div>`,'checking',2,'Проверка заказа',false);
+    await wait(450);if(token!==generation||state.screen!=='checking')return;
+    if(state.mode==='complex')showComplex();else showSummary();
+  }
+  function showSummary(){
+    if(operation()){showDone();return;}
+    const value=amount();
+    if(value===null||value<0||value>fixtures[state.mode].total){state.quantity=null;selectProblem(true,'Расчёт остановлен. Уточните количество.');return;}
+    const promo=state.mode==='promo';
+    const speech=promo?'Пельмени не доставлены. По чеку после промокода за них оплачено 259,60 ₽.':`В заказе оплачены две пачки молока по 89 ₽. Вы указали, что ${state.quantity===1?'получили одну':'не получили обе'}. ${state.quantity===1?'За недостающую пачку':'За две недостающие пачки'} сумма к возврату — ${money(value)}. Проверьте количество перед подтверждением.`;
+    const rows=promo?`<div class="summary-line"><span>Цена до скидки</span><strong>469,99 ₽</strong></div><div class="summary-line"><span>Скидка по промокоду</span><strong>−210,39 ₽</strong></div><div class="summary-line"><span>Оплачено по чеку</span><strong>259,60 ₽</strong></div>`:`<div class="summary-line"><span>Оплачено</span><strong>2 × 89 ₽</strong></div><div class="summary-line"><span>Получено</span><strong>${2-state.quantity} ${state.quantity===1?'пачка':'пачек'}</strong></div><div class="summary-line"><span>Не хватает</span><strong>${state.quantity} ${state.quantity===1?'пачки':'пачек'}</strong></div>`;
+    mount(`<p class="bubble">${speech}</p><div class="summary"><div class="summary-main"><div class="selection-heading"><h3>${promo?'Пельмени 800 г · 1 упаковка':'Молоко 1 л'}</h3><span class="status-pill">Расчёт проверен</span></div>${rows}<div class="summary-line"><span>Ранее возвращено</span><strong>0 ₽</strong></div></div><div class="summary-amount"><span>Сумма к подтверждению</span><strong>${money(value)}</strong></div></div><div class="actions">${button('confirm',`Подтвердить ${money(value)}`,true)}${button('edit','Исправить')}</div><p class="composer-hint">Подтверждение отправит расчёт на проверку оператору. Деньги пока не переведены.</p>`,'summary',3,'Расчёт готов · подтвердите или исправьте');
+  }
+  function confirmRefund(){
+    if(operation()){showDone();return;}
+    if(state.screen!=='summary')return;
+    const value=amount();if(value===null||value<=0||value>fixtures[state.mode].total){selectProblem(true,'Сумма не прошла проверку. Уточните данные.');return;}
+    state.proposal={amount:value,quantity:state.mode==='simple'?state.quantity:1};
+    mount(`<div class="success-header"><span class="success-symbol" aria-hidden="true">✓</span><h3>Расчёт подтверждён вами</h3></div><p class="body-copy">Возврат ещё не оформлен. В первой версии каждую выплату одобряет оператор.</p><div class="operator-record"><h3>Проверка оператором · демо</h3><p>Заказ № ${fixtures[state.mode].number} · ${money(value)}. Сверяются оплата, количество, история возвратов и допустимая сумма.</p></div><div class="alert"><strong>Следующий шаг — учебная имитация</strong>Кнопка ниже показывает одобрение оператора. Никакое реальное обращение не отправляется.</div><div class="actions">${button('approve-demo','Показать одобрение · демо',true)}${button('edit','Исправить расчёт')}${button('operator','Передать на разбор')}</div>`,'review',3,'Ожидается одобрение оператора');
+  }
+  async function approveDemo(){
+    if(operation()){showDone();return;}
+    if(state.screen!=='review'||!state.proposal)return;
+    const value=amount(),proposal=state.proposal;
+    if(value!==proposal.amount||value===null||value<=0||value>fixtures[state.mode].total){selectProblem(true,'Данные изменились. Расчёт нужно проверить заново.');return;}
+    const mode=state.mode,token=++generation;
+    mount(`<div class="processing" role="status"><div class="spinner" aria-hidden="true"></div><h2>Показываем одобрение</h2><p class="body-copy">Учебный оператор разрешил операцию. Реальная выплата не выполняется.</p></div>`,'approving',3,'Учебное одобрение',false);
+    await wait(450);if(token!==generation||state.screen!=='approving'||mode!==state.mode)return;
+    if(!records[mode].operation)records[mode].operation={id:`DEMO-${fixtures[mode].number}-R1`,amount:proposal.amount,quantity:proposal.quantity,bank:'pending'};
+    showDone();
+  }
+  function showDone(){
+    const op=operation();if(!op){showChat();return;}
+    state.quantity=state.mode==='simple'?op.quantity:1;el.order.classList.add('chat-open');
+    const credited=op.bank==='credited';
+    const product=state.mode==='promo'?'Пельмени 800 г · 1 упаковка':`Молоко 1 л · ${op.quantity} ${op.quantity===1?'пачка':'пачки'}`;
+    mount(`<div class="success-header"><span class="success-symbol" aria-hidden="true">✓</span><h3>Возврат оформлен</h3></div><p class="body-copy">В демо оператор одобрил возврат за недостающий товар.</p><div class="summary"><div class="summary-main"><div class="summary-line"><span>${product}</span><strong>${money(op.amount)}</strong></div><div class="summary-line"><span>Способ</span><strong>На карту оплаты</strong></div></div></div><div class="bank-status"><div class="bank-status-top"><h3>Банковское зачисление</h3><span class="status-pill ${credited?'':'waiting'}">${credited?'Зачислено · демо':'В обработке'}</span></div><p>${credited?'Показан учебный статус зачисления. Реальные деньги не переводились.':'Возврат оформлен, но зачисление ещё в обработке. Это не означает, что деньги уже поступили на карту.'}</p></div><p class="operation-reference">Номер операции ${op.id} · повторная выплата не создаётся</p><div class="actions">${credited?'<button class="button" type="button" disabled>Статус обновлён</button>':button('bank','Показать зачисление · демо')}${button('back-order','К заказу')}</div>`,'done',4,credited?'Учебное зачисление подтверждено':'Возврат оформлен · банковское зачисление в обработке');
+  }
+  function showComplex(){
+    const y=state.targets.yogurt,j=state.targets.juice;
+    const yogurt=`<div class="context-item"><div class="selection-heading"><h3>Йогурт 150 г · 60 ₽</h3><span class="status-pill waiting">В обработке</span></div><p>Операция DEMO-104517-R1 уже существует. Зачисление ещё не подтверждено. Повторный возврат не создаётся.</p></div>`;
+    const juice=`<div class="context-item"><div class="selection-heading"><h3>Сок яблочный 1 л · 119 ₽</h3><span class="status-pill waiting">Спорная замена</span></div><p>В заказе указан яблочный сок. Вы сообщили, что получили мультифрукт и не согласовали замену. Оператор сверит согласование, фактический товар и оплату.</p></div>`;
+    const speech=y&&j?'По йогурту уже есть возврат 60 ₽ со статусом «В обработке». Повторную выплату не создаём. По соку за 119 ₽ нужно проверить замену и ваше согласие.':y?'Новая операция не создаётся. Показываю существующий возврат за йогурт: 60 ₽, в обработке. Это ещё не подтверждение зачисления на карту.':'По соку за 119 ₽ нужно проверить замену и ваше согласие. В демо автоматического решения по спору нет.';
+    mount(`<p class="bubble">${speech}</p><div class="selection">${y?yogurt:''}${j?juice:''}</div><div class="alert"><strong>${j?'Передадим оператору с контекстом':'Если остался вопрос, подключим оператора'}</strong>Заказ, ваше исходное сообщение и история возвратов сохраняются. ${j?'Оператор уточнит решение по соку.':'Вторую выплату за йогурт не создаём.'}</div><div class="actions">${button('operator','Передать оператору',true)}${button('chat','Исправить сообщение')}</div>`,'complex',3,j?'Нужна проверка оператором':'Найдена существующая операция');
+  }
+  function showOperator(){
+    generation++;el.order.classList.add('chat-open');el.status.textContent='Передача контекста · Демо';
+    const op=operation(),complex=state.mode==='complex';
+    const request=state.request||'Нужна помощь по заказу. Клиент ещё не описал проблему.';
+    const existing=complex?'DEMO-104517-R1 · йогурт · 60 ₽ · в обработке':op?`${op.id} · ${money(op.amount)} · ${op.bank==='credited'?'зачислено в демо':'оформлен, банк обрабатывает'}`:'Новых операций нет';
+    const selected=state.mode==='simple'&&hasQty()?`Молоко: не хватает ${state.quantity} из 2; расчёт ${money(amount())}.`:state.mode==='promo'&&state.request?'Пельмени: 1 упаковка, оплачено 259,60 ₽.':complex?(state.targets.yogurt?'Вопрос по йогурту. ':'')+(state.targets.juice?'Клиент оспаривает замену сока.':''):'Количество ещё не подтверждено.';
+    mount(`<div class="success-header"><span class="success-symbol" aria-hidden="true">✓</span><h3>Обращение передано · демо</h3></div><p class="body-copy">В целевом решении оператор увидит историю и продолжит с этого места. Здесь показана учебная передача, реальный чат не создан.</p><div class="operator-record"><h3>Контекст обращения</h3><dl><div><dt>Заказ</dt><dd>№ ${fixtures[state.mode].number}</dd></div><div><dt>Сообщение</dt><dd>${esc(request)}</dd></div><div><dt>Уточнение</dt><dd>${esc(selected||'Клиент ещё не выбрал проблемный товар.')}</dd></div><div><dt>Возвраты</dt><dd>${existing}</dd></div><div><dt>Действие</dt><dd>${complex&&state.targets.juice?'Проверить согласование и оплату сока. Не создавать повторный возврат за йогурт.':'Разобрать вопрос с учётом истории. Новая выплата автоматически не создаётся.'}</dd></div></dl></div><div class="actions">${button('back-order','К заказу')}</div>`,'operator',3,'Показана передача контекста оператору');
+  }
+  function appendQuestions(){
+    el.body.insertAdjacentHTML('beforeend',`<details class="questions"><summary>Вопросы по возврату</summary><div class="quick-actions">${button('why','Почему такая сумма?')}${button('status','Деньги уже пришли?')}</div><form class="composer" id="question-form"><label for="question-text">Вопрос помощнику</label><textarea id="question-text" rows="1" maxlength="500" placeholder="Например: почему вернёте 89 рублей?"></textarea><button class="button" type="submit">Спросить</button></form><p class="composer-hint">Это демо с подготовленными ответами про сумму, статус и переход к оператору.</p><div id="question-replies" aria-live="polite"></div></details>`);
+  }
+  function submitQuestion(){
+    const input=$('question-text');if(!input)return;const raw=input.value.trim();if(!raw){reply('','Напишите вопрос о сумме, статусе возврата или переходе к оператору.');return;}
+    if(!handleQuestion(raw))reply(raw,'В этом демо я отвечаю про сумму, статус возврата и передачу оператору. Если нужно изменить товар или количество, вернитесь к расчёту; другой вопрос передайте оператору кнопкой вверху. Новая выплата из сообщения не создаётся.');
+    if($('question-text'))$('question-text').value='';
+  }
+  const actions={start:showChat,incomplete:()=>selectProblem(true),check:checkOrder,confirm:confirmRefund,'approve-demo':approveDemo,edit:()=>selectProblem(true),chat:showChat,operator:showOperator,'back-order':showOrder,why:()=>reply('Почему такая сумма?',amountExplanation()),status:()=>reply('Деньги уже пришли?',statusExplanation()),bank:()=>{if(operation()){operation().bank='credited';showDone();}},example:()=>{if($('request-text')){$('request-text').value=fixtures[state.mode].example;$('request-text').focus();}}};
+  el.body.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled)actions[b.dataset.action]?.();});
+  el.body.addEventListener('submit',e=>{if(e.target.id==='request-form'){e.preventDefault();submitRequest();}if(e.target.id==='question-form'){e.preventDefault();submitQuestion();}});
+  el.body.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){if(e.target.id==='request-text'){e.preventDefault();submitRequest();}else if(e.target.id==='question-text'){e.preventDefault();submitQuestion();}}});
+  $('open-chat').addEventListener('click',showChat);$('operator').addEventListener('click',showOperator);
+  $('reset').addEventListener('click',()=>reset(state.mode,true));
+  for(const mode of Object.keys(fixtures))$(`${mode}-tab`).addEventListener('click',()=>{if(mode!==state.mode)reset(mode);});
+  document.querySelector('.fixture-switch').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const modes=Object.keys(fixtures),i=modes.indexOf(state.mode);const mode=e.key==='Home'?'simple':e.key==='End'?'promo':modes[(i+(e.key==='ArrowLeft'?-1:1)+3)%3];if(mode!==state.mode)reset(mode);$(`${mode}-tab`).focus();});
+  const dialog=$('how-dialog');$('how-open').addEventListener('click',()=>{if(!dialog.open)dialog.showModal();});$('how-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});
+  const guide=$('guide-dialog');$('guide-open').addEventListener('click',()=>{if(!guide.open)guide.showModal();});$('guide-close').addEventListener('click',()=>guide.close());
+  $('guide-start').addEventListener('click',()=>{reset('simple',true);guide.close();showChat();});
+  reset('simple');
+})();
+
+  </script>
+</body>
+</html>
